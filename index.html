@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Forunner Coach</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">F</div>
+          <div>
+            <strong>Forunner Coach</strong>
+            <span>Marathon adaptive training</span>
+          </div>
+        </div>
+
+        <nav class="nav-list" aria-label="主导航">
+          <a href="#today" class="active">今日训练</a>
+          <a href="#upload">数据上传</a>
+          <a href="#readiness">恢复状态</a>
+          <a href="#plan">周期计划</a>
+          <a href="#ai">AI 教练</a>
+        </nav>
+
+        <div class="athlete-card">
+          <span class="label">运动员画像</span>
+          <strong>18岁 · 半马/5km</strong>
+          <p>HM PB 1:20:50 · 5km 18:18 · 长期 Sub75</p>
+        </div>
+      </aside>
+
+      <main class="content">
+        <section class="topbar">
+          <div>
+            <p class="eyebrow">Week13 承接 · 2026-05-25</p>
+            <h1>把训练能力兑现到比赛后程</h1>
+          </div>
+          <div class="status-strip" aria-label="今日状态摘要">
+            <span><strong id="readinessScore">78</strong> readiness</span>
+            <span><strong>110-114km</strong> week target</span>
+            <span><strong id="weatherBadge">31°C / 65%</strong> weather aware</span>
+          </div>
+        </section>
+
+        <section id="today" class="hero-grid">
+          <article class="daily-prescription">
+            <div class="section-heading">
+              <span class="label">今日处方</span>
+              <button class="icon-button" id="refreshPlan" title="重新生成建议" aria-label="重新生成建议">↻</button>
+            </div>
+            <h2 id="dailyTitle">恢复 E · 10-12km</h2>
+            <p id="dailySummary">
+              判断依据：Week12 周五专项偏硬，周六/日恢复链条完整但 E 日取上限，今天优先吸收，不补周量。
+            </p>
+            <div class="workout-block">
+              <div>
+                <span>主训练</span>
+                <strong id="mainWorkout">10-12km E，5:10-5:35/km，RPE 1-2</strong>
+              </div>
+              <div>
+                <span>红线</span>
+                <strong id="redLine">禁止加速跑；小腿/跟腱反馈 >=2.5 改 8km</strong>
+              </div>
+              <div>
+                <span>训练目的</span>
+                <strong id="workoutGoal">为周二连续阈值 / 10km 桥梁保质量</strong>
+              </div>
+            </div>
+          </article>
+
+          <article class="weather-card">
+            <div class="section-heading">
+              <div>
+                <span class="label">城市天气</span>
+                <h2 id="weatherTitle">宣城 · 今日</h2>
+              </div>
+              <button id="fetchWeather" title="读取天气">更新</button>
+            </div>
+            <form class="weather-form" id="weatherForm">
+              <label>城市
+                <input id="cityInput" name="city" value="宣城" autocomplete="address-level2">
+              </label>
+              <label>温度 °C
+                <input id="weatherTemp" name="temp" type="number" value="31">
+              </label>
+              <label>湿度 %
+                <input id="weatherHumidity" name="humidity" type="number" value="65">
+              </label>
+              <label>天气
+                <input id="weatherCondition" name="condition" value="多云">
+              </label>
+              <label>风速 km/h
+                <input id="weatherWind" name="wind" type="number" value="8">
+              </label>
+              <button type="submit">应用天气</button>
+            </form>
+            <div class="weather-readout" id="weatherReadout">
+              当前按 31°C、65% 湿度、多云计算。热湿成本已进入今日处方。
+            </div>
+          </article>
+
+          <article class="track-visual" aria-label="训练负荷可视化">
+            <canvas id="loadCanvas" width="680" height="420"></canvas>
+            <div class="track-caption">
+              <strong>Week1-12 负荷脉络</strong>
+              <span>W8-W10 连续 100km+，W12 约108km，Week13 不直接冲 120km。</span>
+            </div>
+          </article>
+        </section>
+
+        <section id="upload" class="section-band">
+          <div class="section-heading">
+            <div>
+              <span class="label">数据入口</span>
+              <h2>Garmin 运动 + 每日身体数据</h2>
+            </div>
+          </div>
+
+          <div class="upload-grid">
+            <label class="upload-zone">
+              <input id="activityFiles" type="file" multiple accept=".fit,.tcx,.gpx,.csv,.json">
+              <span class="upload-icon">⇪</span>
+              <strong>上传 Garmin 活动</strong>
+              <p>FIT / TCX / GPX / CSV；后端解析距离、配速、心率、功率、TE、步频、GCT、海拔与分段。</p>
+            </label>
+
+            <label class="upload-zone">
+              <input id="bodyFiles" type="file" multiple accept=".csv,.json,.xlsx">
+              <span class="upload-icon">＋</span>
+              <strong>上传每日身体数据</strong>
+              <p>静息心率、HRV、睡眠、Body Battery、训练负荷、压力、疼痛部位、RPE、天气。</p>
+            </label>
+
+            <form class="manual-form" id="manualForm">
+              <div class="form-row">
+                <label>静息心率 <input name="rhr" type="number" value="45"></label>
+                <label>HRV <input name="hrv" type="number" value="78"></label>
+                <label>睡眠小时 <input name="sleep" type="number" step="0.1" value="7.6"></label>
+              </div>
+              <div class="form-row">
+                <label>身体负荷 <input name="strain" type="number" value="42"></label>
+                <label>局部反馈 <input name="pain" type="number" step="0.5" value="1"></label>
+                <label>训练后 RPE <input name="rpe" type="number" step="0.5" value="1"></label>
+              </div>
+              <button type="submit">更新今日状态</button>
+            </form>
+          </div>
+
+          <div class="file-list" id="fileList">还没有上传文件。</div>
+        </section>
+
+        <section id="readiness" class="dashboard-grid">
+          <article class="panel">
+            <span class="label">恢复判定</span>
+            <h2>Readiness Engine</h2>
+            <div class="meter">
+              <div id="meterFill"></div>
+            </div>
+            <p id="readinessText">状态允许正常恢复跑；强度日仍需看局部反馈和热环境。</p>
+          </article>
+
+          <article class="panel">
+            <span class="label">风险雷达</span>
+            <div class="risk-list" id="riskList"></div>
+          </article>
+
+          <article class="panel">
+            <span class="label">训练规则</span>
+            <ul class="rules">
+              <li>周二：连续阈值 / 10km 桥梁，不机械复制 4×2km。</li>
+              <li>周五：5km 后程专项，第一组必须克制。</li>
+              <li>周四：保护日，禁止污染周五主课的下肢器械。</li>
+              <li>热湿环境：配速下修 10-35s/km，优先 RPE / 心率 / 动作。</li>
+            </ul>
+          </article>
+        </section>
+
+        <section id="plan" class="section-band">
+          <div class="section-heading">
+            <div>
+              <span class="label">Week13</span>
+              <h2>微周期计划</h2>
+            </div>
+            <span class="pill">目标周量 110-114km · 上限116km</span>
+          </div>
+          <div class="week-plan" id="weekPlan"></div>
+        </section>
+
+        <section id="ai" class="ai-panel">
+          <div>
+            <span class="label">AI 接入设计</span>
+            <h2>OpenAI API 驱动的动态教练</h2>
+            <p>
+              ChatGPT Plus 账号不能作为网站后端 API 调用凭证。正式产品应使用 OpenAI API key，
+              将 Garmin、身体数据和城市实时天气整理成结构化上下文，再让模型输出每日训练处方、降级条件和解释。
+            </p>
+          </div>
+          <div class="prompt-box">
+            <div class="section-heading">
+              <span class="label">Prompt preview</span>
+              <button id="copyPrompt">复制</button>
+            </div>
+            <pre id="coachPrompt"></pre>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
